@@ -63,7 +63,7 @@ public static class Cli
 
         var recursiveOption = new Option<bool>("--recursive", ["-r"])
         {
-            Description = "Recurse into subfolders when input is a directory.",
+            Description = "Recurse into subfolders when input is a directory or glob pattern.",
         };
 
         var qualityOption = new Option<int>("--quality", [])

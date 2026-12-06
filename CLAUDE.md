@@ -56,7 +56,7 @@ Source is organized into folders, all sharing the flat `Borderize` namespace exc
 ## Library constraints
 
 - **SkiaSharp, not ImageSharp.** ImageSharp v4 requires a paid license key at build time, so it was rejected — don't suggest switching.
-- **System.CommandLine 2.0 (stable).** Its API differs from most online examples, which target the old `2.0.0-beta` previews:
+- **System.CommandLine 3.x (stable).** Its API differs from most online examples, which target the old `2.0.0-beta` previews:
   - `new Option<T>("--name", ["-n"])` — aliases as an array in the constructor, not `.AddAlias()`
   - `option.DefaultValueFactory = _ => value` (not `DefaultValue`); `option.Description = "..."`
   - `rootCommand.SetAction((ParseResult result) => { ... })` — not `SetHandler`
@@ -69,7 +69,7 @@ A new option touches several places — update all of them:
 1. `Cli/Cli.cs` — declare the option, add it to the `RootCommand`, read it in `SetAction`, and validate it there (throw `ArgumentException` → `Error:` message, exit 1).
 2. `Cli/OptionParsing.cs` — add a `Parse*` helper if the string needs converting to a typed value.
 3. `Models/BorderOptions.cs` — add a field if `BorderProcessor` needs it.
-4. `README.md` — add a row to the Options table (and a Notes entry for any caveat).
+4. `README.md` — add a row to the Options table (and a Notes entry for any caveat). The option's `Description` in `Cli.cs` is the `--help` text; keep it consistent with the README row.
 5. Tests — `OptionParsingTests` for parsing, `CliTests` for end-to-end behavior and validation errors.
 
 ## Key behaviors to preserve
@@ -81,3 +81,11 @@ A new option touches several places — update all of them:
 - Already-bordered files are detected by suffix match on the filename stem (case-insensitive), not by metadata.
 - Output is `stem + suffix + ext`, written alongside the original by default or into `--output-dir` if given; the original is never modified. `--output-dir` flattens output, so with `--recursive` same-named files from different subfolders overwrite each other.
 - `BorderProcessor.BuildOutputPath` is the single source of the naming rule — `Cli.cs` (dry-run/verbose output) and `BorderProcessor.Process` both call it; don't re-inline it.
+
+## Releasing
+
+Releases are cut by publishing a GitHub Release tagged `vX.Y.Z`; `.github/workflows/publish.yml` derives the package version from the tag, gates on the Docker test stage, and pushes to nuget.org via Trusted Publishing. Full steps are in `CONTRIBUTING.md`.
+
+- Don't bump `<Version>` in `Borderize.csproj` for a release — it's only the local-pack fallback, and it must stay below the published versions so `install-local.sh`'s pinned install picks the local build.
+- A NuGet version can't be deleted once pushed; confirm the version with the user before publishing a release. Raising the required .NET version is a major bump.
+- User docs are `README.md` (also packed as the NuGet readme, so use absolute GitHub URLs for links — relative links break on nuget.org); developer docs are `CONTRIBUTING.md`.
