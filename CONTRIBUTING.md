@@ -5,7 +5,7 @@ Notes for developing, testing, and releasing borderize. (End-user docs live in
 
 ## Building from source
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requires the [.NET 11 SDK](https://dotnet.microsoft.com/download).
 
 ```sh
 git clone <this repo>
