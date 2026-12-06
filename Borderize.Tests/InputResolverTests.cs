@@ -56,6 +56,47 @@ public class InputResolverTests : IDisposable
     }
 
     [Fact]
+    public void DirectoryMode_MatchesExtensionsCaseInsensitively()
+    {
+        File.WriteAllText(Path.Combine(_tempDir, "IMG_0001.JPG"), "");
+        File.WriteAllText(Path.Combine(_tempDir, "photo.PNG"), "");
+        File.WriteAllText(Path.Combine(_tempDir, "pic.Jpeg"), "");
+        File.WriteAllText(Path.Combine(_tempDir, "shot.WEBP"), "");
+        File.WriteAllText(Path.Combine(_tempDir, "anim.GIF"), "");
+
+        var result = InputResolver.Resolve(_tempDir, recursive: false, suffix: "-border")
+            .Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
+
+        Assert.Equal(["IMG_0001.JPG", "photo.PNG", "pic.Jpeg", "shot.WEBP"], result);
+    }
+
+    [Fact]
+    public void DirectoryMode_Recursive_MatchesExtensionsCaseInsensitively()
+    {
+        var sub = Directory.CreateDirectory(Path.Combine(_tempDir, "sub"));
+        File.WriteAllText(Path.Combine(_tempDir, "top.jpg"), "");
+        File.WriteAllText(Path.Combine(sub.FullName, "NESTED.JPG"), "");
+
+        var result = InputResolver.Resolve(_tempDir, recursive: true, suffix: "-border")
+            .Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
+
+        Assert.Equal(["NESTED.JPG", "top.jpg"], result);
+    }
+
+    [Fact]
+    public void GlobMode_MatchesPatternCaseInsensitively()
+    {
+        File.WriteAllText(Path.Combine(_tempDir, "cat.jpg"), "");
+        File.WriteAllText(Path.Combine(_tempDir, "IMG_0001.JPG"), "");
+        File.WriteAllText(Path.Combine(_tempDir, "dog.png"), "");
+
+        var result = InputResolver.Resolve(Path.Combine(_tempDir, "*.jpg"), recursive: false, suffix: "-border")
+            .Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
+
+        Assert.Equal(["IMG_0001.JPG", "cat.jpg"], result);
+    }
+
+    [Fact]
     public void GlobMode_MatchesPatternAndFiltersUnsupportedExtensions()
     {
         File.WriteAllText(Path.Combine(_tempDir, "cat.jpg"), "");
