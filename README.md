@@ -12,7 +12,7 @@ A CLI tool for adding borders to photos. Designed for camera export workflows â€
 
 ## Installation
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requires the [.NET 11 SDK](https://dotnet.microsoft.com/download).
 
 ### From NuGet (recommended)
 
